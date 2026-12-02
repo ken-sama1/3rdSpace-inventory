@@ -43,7 +43,6 @@ Set the values in `.env` for your local environment.
 
 | Variable               | Description                                                                                                     |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `ENV_LOADED`           | Environment flag. The example file sets this value to `yes`.                                                    |
 | `ALLOWED_ORIGINS`      | Lists the frontend origins that can access the backend through CORS. Separate multiple origins with commas.     |
 | `PORT`                 | Sets the port for the backend server. The development example uses `3000`.                                      |
 | `ENV`                  | Sets the application environment. Use `dev` for local development.                                              |
