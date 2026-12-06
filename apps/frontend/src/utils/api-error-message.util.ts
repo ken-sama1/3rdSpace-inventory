@@ -1,13 +1,13 @@
 import {
   API_ERROR_CODE_TO_MESSAGE,
-  type ApiErrorCode,
+  type API_ERROR_CODE,
   type ResponseError,
 } from "@repo/shared";
 import { isAxiosError } from "axios";
 
 export const getApiErrorMessage = (
   error: unknown,
-  fallbackCode: ApiErrorCode = "UNKNOWN_ERROR"
+  fallbackCode: API_ERROR_CODE = "UNKNOWN_ERROR"
 ): string => {
   if (!isAxiosError<ResponseError>(error)) {
     return API_ERROR_CODE_TO_MESSAGE[fallbackCode];

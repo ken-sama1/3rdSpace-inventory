@@ -1,4 +1,4 @@
-import type { ApiErrorCode } from "./errors/api-error.js";
+import type { API_ERROR_CODE } from "./errors/api-error.js";
 
 export type ResponseBody<T = unknown> = {
   message: string;
@@ -8,5 +8,5 @@ export type ResponseBody<T = unknown> = {
 export type ResponseError<T = unknown> = {
   message: string;
   errors: T[];
-  code: ApiErrorCode;
+  code: API_ERROR_CODE;
 };

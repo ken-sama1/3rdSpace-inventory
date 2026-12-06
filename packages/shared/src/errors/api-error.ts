@@ -1,4 +1,4 @@
-export const ApiErrorCode = {
+export const API_ERROR_CODE = {
   NOT_FOUND: "NOT_FOUND",
   VALIDATION_ERROR: "VALIDATION_ERROR",
   UNKNOWN_ERROR: "UNKNOWN_ERROR",
@@ -11,28 +11,28 @@ export const ApiErrorCode = {
   TOO_MANY_REQUESTS: "TOO_MANY_REQUESTS",
 } as const;
 
-export type ApiErrorCode = keyof typeof ApiErrorCode;
+export type API_ERROR_CODE = keyof typeof API_ERROR_CODE;
 
-export const API_ERROR_CODE_TO_MESSAGE: Record<ApiErrorCode, string> = {
-  [ApiErrorCode.STOCK_INSUFFICIENT]: "Insufficient stock",
-  [ApiErrorCode.VALIDATION_ERROR]: "Invalid value",
-  [ApiErrorCode.NOT_FOUND]: "Not found",
-  [ApiErrorCode.UNKNOWN_ERROR]: "Something went wrong!",
-  [ApiErrorCode.INTERNAL_ERROR]: "Try again later",
-  [ApiErrorCode.UNAUTHORIZED_ERROR]: "Unauthorized",
-  [ApiErrorCode.FORBIDDEN_ERROR]: "Forbidden",
-  [ApiErrorCode.CONFLICT]: "Conflict",
-  [ApiErrorCode.TOO_MANY_REQUESTS]: "Too many requests",
+export const API_ERROR_CODE_TO_MESSAGE: Record<API_ERROR_CODE, string> = {
+  [API_ERROR_CODE.STOCK_INSUFFICIENT]: "Insufficient stock",
+  [API_ERROR_CODE.VALIDATION_ERROR]: "Invalid value",
+  [API_ERROR_CODE.NOT_FOUND]: "Not found",
+  [API_ERROR_CODE.UNKNOWN_ERROR]: "Something went wrong!",
+  [API_ERROR_CODE.INTERNAL_ERROR]: "Try again later",
+  [API_ERROR_CODE.UNAUTHORIZED_ERROR]: "Unauthorized",
+  [API_ERROR_CODE.FORBIDDEN_ERROR]: "Forbidden",
+  [API_ERROR_CODE.CONFLICT]: "Conflict",
+  [API_ERROR_CODE.TOO_MANY_REQUESTS]: "Too many requests",
 } as const;
 
-export const API_ERROR_CODE_TO_STATUS: Record<ApiErrorCode, number> = {
-  [ApiErrorCode.INTERNAL_ERROR]: 500,
-  [ApiErrorCode.STOCK_INSUFFICIENT]: 400,
-  [ApiErrorCode.UNAUTHORIZED_ERROR]: 401,
-  [ApiErrorCode.FORBIDDEN_ERROR]: 403,
-  [ApiErrorCode.NOT_FOUND]: 404,
-  [ApiErrorCode.VALIDATION_ERROR]: 400,
-  [ApiErrorCode.UNKNOWN_ERROR]: 400,
-  [ApiErrorCode.CONFLICT]: 409,
-  [ApiErrorCode.TOO_MANY_REQUESTS]: 429,
+export const API_ERROR_CODE_TO_STATUS: Record<API_ERROR_CODE, number> = {
+  [API_ERROR_CODE.INTERNAL_ERROR]: 500,
+  [API_ERROR_CODE.STOCK_INSUFFICIENT]: 400,
+  [API_ERROR_CODE.UNAUTHORIZED_ERROR]: 401,
+  [API_ERROR_CODE.FORBIDDEN_ERROR]: 403,
+  [API_ERROR_CODE.NOT_FOUND]: 404,
+  [API_ERROR_CODE.VALIDATION_ERROR]: 400,
+  [API_ERROR_CODE.UNKNOWN_ERROR]: 400,
+  [API_ERROR_CODE.CONFLICT]: 409,
+  [API_ERROR_CODE.TOO_MANY_REQUESTS]: 429,
 };
