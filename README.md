@@ -88,3 +88,7 @@ The API includes route groups for authentication, users, products, product categ
 The project uses pnpm workspaces to manage the frontend, backend, and shared packages.
 
 For installation and development commands, follow [SETUP.md](SETUP.md).
+
+## LICENSE
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
