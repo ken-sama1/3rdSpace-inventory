@@ -3,8 +3,8 @@ import Dialog, { type DialogProps } from "@/components/ui/Dialog";
 import Modal from "@/components/ui/Modal";
 import { useGetInventoryItems } from "@/hooks/inventory-items/queries/useGetInventoryItems";
 import type { InventoryItemUnitSchema } from "@repo/shared";
-import { X } from "lucide-react";
-import { useState, type FC } from "react";
+import { Search, X } from "lucide-react";
+import { useMemo, useRef, useState, type FC } from "react";
 
 export interface SelectRecipeItemsSelectedItem {
   // Inventory item id
@@ -37,8 +37,19 @@ const SelectRecipeItemsModal: FC<SelectRecipeItemsModalProps> = ({
     isOpen: false,
     children: null,
   });
+  const [searchQuery, setSearchQuery] = useState("");
+  const quantityInputRef = useRef("1");
 
   const { data: items } = useGetInventoryItems();
+
+  const availableItems = useMemo(() => {
+    const query = searchQuery.trim().toLocaleLowerCase();
+
+    return (items ?? []).filter((item) => {
+      if (selectedItems.some((selected) => selected.id === item.id)) return false;
+      return !query || item.name.toLocaleLowerCase().includes(query);
+    });
+  }, [items, searchQuery, selectedItems]);
 
   return (
     <Modal
@@ -46,9 +57,11 @@ const SelectRecipeItemsModal: FC<SelectRecipeItemsModalProps> = ({
       title="Select Recipe Items"
       isOpen={isOpen}
       onClose={() => {
-        if (onClose) {
-          onClose();
-        }
+        setSelectedItems(initialSelectedItems);
+        setSearchQuery("");
+        quantityInputRef.current = "1";
+        setDialog({ isOpen: false, children: null });
+        onClose?.();
       }}
     >
       <Dialog
@@ -62,124 +75,151 @@ const SelectRecipeItemsModal: FC<SelectRecipeItemsModalProps> = ({
         }}
       />
 
-      <div className="max-h-[60vh] w-full min-w-0 overflow-auto">
-        {/* Selected Items */}
+      <div className="flex max-h-[60vh] w-full min-w-0 flex-col gap-3 overflow-auto">
+        <div className="relative shrink-0">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 stroke-(--text-muted)" />
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(event) => { setSearchQuery(event.target.value); }}
+            placeholder="Search recipe items..."
+            aria-label="Search recipe items"
+            className="h-9! w-full rounded-md! py-0! pl-9! text-xs!"
+          />
+        </div>
+
         {selectedItems.length > 0 && (
-          <>
-            <div className="h-auto w-full flex-wrap flex gap-2">
-              {/* Selected Items Headers */}
-              <div className="flex w-full justify-between items-center">
-                <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
-                  Selected Recipe Items ({selectedItems.length})
-                </h4>
-              </div>
-
-              {selectedItems.map((item) => {
-                return (
-                  <div
-                    key={`inventory-items-${item.id}`}
-                    className="w-auto border flex gap-x-3 items-center status-info rounded-md"
+          <section>
+            <h4 className="mb-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+              Selected ({selectedItems.length})
+            </h4>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {selectedItems.map((item) => (
+                <div
+                  key={`inventory-items-${item.id}`}
+                  className="status-info flex min-h-12 items-center justify-between gap-3 rounded-md border px-3 py-2"
+                >
+                  <button
+                    type="button"
+                    title={`Edit ${item.name} quantity`}
+                    onClick={() => {
+                      quantityInputRef.current = String(item.quantity);
+                      setDialog({
+                        title: item.name,
+                        confirmText: "Update",
+                        isOpen: true,
+                        onConfirm: () => {
+                          const quantity = Number(quantityInputRef.current);
+                          if (!Number.isFinite(quantity) || quantity <= 0) return;
+                          setSelectedItems((prev) =>
+                            prev.map((selected) =>
+                              selected.id === item.id
+                                ? { ...selected, quantity }
+                                : selected
+                            )
+                          );
+                          setDialog({ isOpen: false, children: null });
+                        },
+                        children: (
+                          <QuantityFields
+                            name={item.name}
+                            unit={item.unit}
+                            quantity={String(item.quantity)}
+                            onQuantityChange={(value) => {
+                              quantityInputRef.current = value;
+                            }}
+                          />
+                        ),
+                      });
+                    }}
+                    className="min-w-0 cursor-pointer text-left"
                   >
-                    <span className="line-clamp-1">
-                      {item.name} {item.quantity}
-                      {item.unit.toLocaleLowerCase()}
+                    <span className="block truncate text-sm font-medium">{item.name}</span>
+                    <span className="block text-xs text-muted-foreground">
+                      {item.quantity} {item.unit.toLocaleLowerCase()}
                     </span>
-
-                    {/* Unselect Item */}
-                    <button
-                      onClick={() => {
-                        setSelectedItems((prev) =>
-                          prev.filter((f) => f.id !== item.id)
-                        );
-                      }}
-                      className="cursor-pointer"
-                    >
-                      <X className="stroke-(--line)!" />
-                    </button>
-                  </div>
-                );
-              })}
+                  </button>
+                  <button
+                    type="button"
+                    title={`Remove ${item.name}`}
+                    aria-label={`Remove ${item.name}`}
+                    onClick={() => { setSelectedItems((prev) =>
+                        prev.filter((selected) => selected.id !== item.id)
+                      ); }
+                    }
+                    className="cursor-pointer shrink-0"
+                  >
+                    <X className="h-4 w-4 stroke-(--line)! " />
+                  </button>
+                </div>
+              ))}
             </div>
-            <div className="divider"></div>
-          </>
+          </section>
         )}
 
-        {/* Inventory Items Choices*/}
-        <div className="grid h-auto grid-cols-2 gap-2 sm:grid-cols-4">
-          <h4 className="col-span-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground sm:col-span-4">
-            Available Inventory Items
+        <section>
+          <h4 className="mb-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+            Available ({availableItems.length})
           </h4>
-
-          {items &&
-            items.map((item) => {
-              const isSelected = selectedItems.find((e) => e.id === item.id);
-              if (isSelected) return;
-
-              let quantity: number = 0;
-
-              const dialogChild = (
-                <div className="flex flex-col w-xs gap-y-3 py-1 sm:w-full">
-                  <AlertBanner
-                    variant="info"
-                    message="Set how much of this item will be used per production."
-                  />
-
-                  <div className="flex size-full px-2 gap-2">
-                    <input
-                      onChange={(e) => {
-                        quantity = Number(e.target.value);
-                      }}
-                      placeholder="Set Quantity: "
-                      type="number"
-                      className="w-4/5! text-xs! py-1!"
-                    />
-                    <input
-                      disabled
-                      readOnly
-                      className="w-1/5! lowercase! text-xs! py-1!"
-                      value={item.unit}
-                    />
-                  </div>
-                </div>
-              );
-
-              return (
+          {availableItems.length > 0 ? (
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {availableItems.map((item) => (
                 <button
-                  title={item.name}
+                  type="button"
+                  title={`Select ${item.name}`}
                   onClick={() => {
+                    quantityInputRef.current = "1";
                     setDialog({
                       title: item.name,
                       confirmText: "Set",
                       isOpen: true,
                       onConfirm: () => {
+                        const quantity = Number(quantityInputRef.current);
+                        if (!Number.isFinite(quantity) || quantity <= 0) return;
                         setSelectedItems((prev) => [
                           ...prev,
-                          {
-                            ...item,
-                            quantity,
-                          },
+                          { ...item, quantity },
                         ]);
-                        setDialog({
-                          isOpen: false,
-                          children: null,
-                        });
+                        setDialog({ isOpen: false, children: null });
                       },
-                      children: dialogChild,
+                      children: (
+                        <QuantityFields
+                          name={item.name}
+                          unit={item.unit}
+                          quantity="1"
+                          onQuantityChange={(value) => {
+                            quantityInputRef.current = value;
+                          }}
+                        />
+                      ),
                     });
                   }}
                   key={`inventory-items-${item.id}`}
-                  className="col-span-1 border border-(--accent)/60 flex justify-start items-center button-outlined"
+                  className="button-outlined flex min-h-12 items-center justify-start rounded-md border border-(--accent)/60 px-3 text-left"
                 >
-                  <span className="text-sm! line-clamp-1 w-full">
-                    {item.name}
-                  </span>
+                  <span className="truncate text-sm!">{item.name}</span>
                 </button>
-              );
-            })}
-        </div>
+              ))}
+            </div>
+          ) : (
+            <p className="rounded-md border border-dashed px-3 py-6 text-center text-sm text-muted-foreground">
+              {searchQuery ? "No recipe items match your search." : "No recipe items available."}
+            </p>
+          )}
+        </section>
 
         <div className="mt-5 gap-2 w-full flex items-center justify-end">
-          <button onClick={onClose} type="button" className="button-outlined">
+          <button
+            onClick={() => {
+              setSelectedItems(initialSelectedItems);
+              setSearchQuery("");
+              quantityInputRef.current = "1";
+              setDialog({ isOpen: false, children: null });
+              onClose?.();
+            }}
+            type="button"
+            className="button-outlined"
+          >
             Close
           </button>
 
@@ -188,6 +228,9 @@ const SelectRecipeItemsModal: FC<SelectRecipeItemsModalProps> = ({
               if (onSave) {
                 onSave(selectedItems);
               }
+              setSearchQuery("");
+              quantityInputRef.current = "1";
+              setDialog({ isOpen: false, children: null });
             }}
             type="button"
             className="button-accent"
@@ -197,6 +240,54 @@ const SelectRecipeItemsModal: FC<SelectRecipeItemsModalProps> = ({
         </div>
       </div>
     </Modal>
+  );
+};
+
+interface QuantityFieldsProps {
+  name: string;
+  unit: InventoryItemUnitSchema;
+  quantity: string;
+  onQuantityChange: (value: string) => void;
+}
+
+const QuantityFields: FC<QuantityFieldsProps> = ({
+  name,
+  unit,
+  quantity,
+  onQuantityChange,
+}) => {
+  const [draftQuantity, setDraftQuantity] = useState(quantity);
+
+  return (
+    <div className="flex w-full flex-col gap-y-3 py-1">
+      <AlertBanner
+        variant="info"
+        message={`Set how much ${name} will be used per production.`}
+      />
+      <div className="flex w-full gap-2">
+        <input
+          autoFocus
+          min="0"
+          step="any"
+          value={draftQuantity}
+          onChange={(event) => {
+            setDraftQuantity(event.target.value);
+            onQuantityChange(event.target.value);
+          }}
+          placeholder="Set quantity"
+          type="number"
+          aria-label={`Quantity of ${name}`}
+          className="w-4/5! py-1! text-xs!"
+        />
+        <input
+          disabled
+          readOnly
+          aria-label="Unit"
+          className="w-1/5! py-1! text-xs! lowercase!"
+          value={unit}
+        />
+      </div>
+    </div>
   );
 };
 

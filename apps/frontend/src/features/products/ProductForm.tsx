@@ -164,6 +164,7 @@ const ProductForm: FC<ProductFormProps> = ({ onSubmit, formRef, product }) => {
       </form>
 
       <SelectRecipeItemsModal
+        key={product?.id ?? "new-product"}
         initialSelectedItems={product?.recipeItems.map(
           ({ quantity, inventoryItem, unit, inventoryItemId }) => {
             return {
